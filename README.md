@@ -26,8 +26,8 @@ These apps offer a user interface to create, edit or delete messages (news), whi
     * python3 -m venv .venv
 * Activate the virtual envoironment
     * source .venv/bin/activate
-* run setup.py for development
-    * python3 setup.py develop
+* Install the project in editable mode
+    * pip install -e .
 * Migrate the project
     * manage.py migrate
 * Create a superuser for testing

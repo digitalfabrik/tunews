@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "integreat-tunews"
+version = "1.0.0"
+description = "TuNews International Back End for Integreat"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Tuer an Tuer - Digitalfabrik gGmbH", email = "info@integreat-app.de" }]
+keywords = ["Django", "TuNews", "International"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Framework :: Django",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+]
+requires-python = ">=3.10"
+dependencies = [
+    "django",
+    "django-basicauth",
+    "lxml",
+    "mysqlclient",
+    "requests",
+]
+
+[project.urls]
+Repository = "https://github.com/digitalfabrik/tunews"
+
+[tool.setuptools]
+script-files = ["src/manage.py"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
