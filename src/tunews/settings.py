@@ -10,22 +10,38 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/2.2/ref/settings/
 """
 
+import configparser
 import os
+from pathlib import Path
 
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+# Production settings are read from an INI file. Its path can be set with the
+# TUNEWS_CONFIG environment variable and defaults to tunews.ini next to src/.
+CONFIG_FILE = Path(os.environ.get("TUNEWS_CONFIG", Path(BASE_DIR).parent / "tunews.ini"))
+CONFIG = configparser.ConfigParser(interpolation=None)
+if CONFIG_FILE.exists():
+    CONFIG.read(CONFIG_FILE)
+for section in ("tunews", "database", "basicauth"):
+    if not CONFIG.has_section(section):
+        CONFIG.add_section(section)
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/2.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'sf!!8qec6$sx@0_rng)&jfw6ss_ff_&wq-&g%qg(7w8d2ybs&v'
+SECRET_KEY = CONFIG["tunews"].get("secret_key", "")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = CONFIG["tunews"].getboolean("debug", fallback=not CONFIG_FILE.exists())
 
-ALLOWED_HOSTS = []
+if DEBUG and not SECRET_KEY:
+    SECRET_KEY = "insecure-development-key"
+
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in CONFIG["tunews"].get("allowed_hosts", "localhost,127.0.0.1").split(",")
+    if host.strip()
+]
 
 
 # Application definition
@@ -74,12 +90,24 @@ WSGI_APPLICATION = 'tunews.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/2.2/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
+if "options_file" in CONFIG["database"]:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.mysql',
+            'OPTIONS': {
+                'read_default_file': CONFIG["database"]["options_file"],
+            },
+        }
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
+        }
+    }
+
+DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
 
 
 # Password validation
@@ -119,3 +147,8 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/2.2/howto/static-files/
 
 STATIC_URL = '/static/'
+STATIC_ROOT = CONFIG["tunews"].get("static_root")
+MEDIA_URL = '/media/'
+MEDIA_ROOT = CONFIG["tunews"].get("media_root")
+
+BASICAUTH_USERS = dict(CONFIG["basicauth"])

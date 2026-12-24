@@ -1,0 +1,17 @@
+# Copy to tunews.ini next to src/ (or point TUNEWS_CONFIG to it) and restrict
+# its permissions, as it contains secrets.
+
+[tunews]
+secret_key = change-me
+debug = false
+allowed_hosts = tunews.integreat-app.de
+static_root = /var/www/tunews/static
+media_root = /var/www/tunews/media
+
+[database]
+# MySQL/MariaDB option file with a [client] section (database, user, password, ...)
+options_file = /opt/tunews/sql.cnf
+
+[basicauth]
+# One line per user: <username> = <password>
+update = change-me

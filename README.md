@@ -35,6 +35,19 @@ These apps offer a user interface to create, edit or delete messages (news), whi
 * Run the demo server
     * manage.py runserver
 
+## Configuration
+
+Without a configuration file, the project runs in debug mode with a local SQLite database.
+
+For production, copy [tunews.ini.example](tunews.ini.example) to `tunews.ini` in the project folder
+(or set the `TUNEWS_CONFIG` environment variable to its path) and fill in the secret key, allowed hosts,
+database option file and basic auth users. Keep this file readable only by the web server.
+
+## Releases
+
+Bump `version` in `pyproject.toml`, merge, then push a tag with the same version (e.g. `git tag 1.0.1 && git push origin 1.0.1`).
+The release workflow runs the Django checks and creates a GitHub release.
+
 ## Usage
 
 After starting the server you can reach the user interace via http://localhost:8001/admin/ and log in with the previus created superuser.
